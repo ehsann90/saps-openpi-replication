@@ -1,9 +1,25 @@
 # Physical FR3 deployment
 
-This is the operating guide for the FR3, Robotiq 2F-85, ZED Mini wrist camera
-and ZED 2i external camera. SAPS owns observations, policy execution, action
-mapping, readiness, provenance and experiment logging. The independent
-`~/franka_ehsan_ros2_ws/src/franka_droid_stack` repository owns hardware:
+The independent `~/franka_ehsan_ros2_ws/src/franka_droid_stack` repository owns
+the current FR3 hardware integration, ROS observation client, C++ executors and
+rollout analysis. SAPS supplies the seeded π0.5 DROID server:
+
+```bash
+make droid-policy-server
+```
+
+In the ROS repository, follow `franka_droid_stack/EXPERIMENTS.md` for live fixed
+blending and recording, `franka_shared_autonomy/README.md` for teleoperation,
+and `franka_policy_executioner/README.md` for the autonomous baseline.
+See the [C1-C2 transition record](physical_c1c2_runtime.md#november-2026-transition-to-the-ros-c-executors)
+for the timing findings behind the migration.
+
+## Earlier SAPS Python deployment
+
+The sections below document the earlier SAPS C4 Python executor with the FR3,
+Robotiq 2F-85 and dual ZED setup. Its observation and execution protocols are
+retained for replication of that baseline. The independent ROS packages own
+hardware and transport:
 
 | ROS2 package | Responsibility |
 |---|---|
@@ -14,9 +30,8 @@ mapping, readiness, provenance and experiment logging. The independent
 SAPS starts no hardware drivers. Follow those package READMEs for installation
 and the site's independent robot-bringup/controller workflow. Never start a
 second camera, serial owner, forwarder or robot driver alongside an existing one.
-Physical operator blending and automatic manipulation-success detection are
-not implemented. The [first successful manipulation record](physical_rollout_20261111.md)
-separates observed task success from its subsequent runtime abort.
+The [first successful manipulation record](physical_rollout_20261111.md)
+records the operator-observed result and its subsequent runtime abort.
 
 ## Environment and configurations
 

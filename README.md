@@ -30,7 +30,7 @@ powered comparison of arbitration methods.
 | FR3 measured-state-anchored policy execution | C1-C2 physically validated, including repeated 8-action chunks at 15 Hz |
 | DROID binary gripper semantics and FR3 Move/Grasp realization | G1B physically validated, including unsupported grasp/hold/release |
 | Physical task-directed π0.5-DROID | First operator-observed success on FR3/Robotiq/ZED; later runtime abort, repeatability unverified |
-| Physical shared autonomy and operator blending | Not yet implemented |
+| Physical shared autonomy and operator blending | Teleoperation and fixed Cartesian blending physically exercised in the independent FR3 stack |
 | Risk, collaboration, and intervention-learning research | Planned after the physical baseline |
 
 The matched pilot contains 20 autonomous, 20 Fixed, and 20 Cosine outcomes
@@ -99,16 +99,17 @@ are outside the current baseline.
 
 ## Physical deployment
 
-Use the [current FR3 deployment](docs/physical_zed_robotiq.md) with the independent
-`franka_droid_stack`, `franka_robotiq` and `franka_zed_cameras` ROS2 packages.
-SAPS does not launch hardware drivers. The [first operator-observed successful
+For the current FR3 stack, start the seeded server with `make droid-policy-server`.
+The independent ROS repository provides the observation client, C++ autonomous
+and shared-autonomy executors, and hardware launch. See the
+[FR3 deployment guide](docs/physical_zed_robotiq.md) for the ROS runbook paths
+and the earlier SAPS C4 commands. The [first operator-observed successful
 manipulation](docs/physical_rollout_20261111.md) retains its abnormal runtime
 termination separately from task outcome. Completed physical observations can
 be [exported to MP4](docs/physical_zed_robotiq.md#offline-video-export-and-diagnostics)
 without connecting to hardware.
 
-The fixed-arm physical runtime now has separately validated arm and gripper
-mechanisms.
+The earlier SAPS Python runtime separately validated arm and gripper mechanisms.
 
 C1-C2 physically validates ordinary chunked π0.5/DROID arm execution through the
 persistent FR3 streaming impedance path: a discarded cold-start warm-up, fresh
@@ -125,10 +126,11 @@ adapter. The qualifying physical run captured and held an unsupported object for
 approximately three seconds, then performed the explicit Stop → Move(open)
 release sequence.
 
-These are runtime-mechanism validations, not manipulation-task-success results.
-The migrated Robotiq/ZED stack has one operator-observed manipulation success,
-with a later runtime abort. Repeatability, automated task-outcome detection and
-physical SAPS operator blending remain unvalidated.
+On November 20 the independent FR3 executor completed a fixed-blend run with
+30 chunks, 240 actions, 76 human-active actions and a confirmed terminal hold
+(`policy_runs/blend_fixed_20261120T090758Z` in the ROS workspace). The archived
+task outcome is unknown and the camera recorder reported 934 transport losses.
+Repeatability and adaptive physical blending remain open.
 
 Physical safety remains independent of learned confidence and shared autonomy,
 using robot-native supervision, joint/workspace and timing checks, collision or

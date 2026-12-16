@@ -11,6 +11,36 @@ The separately enabled `physical-c1c2-gripper` path adds G1B hand actuation.
 Neither entry point has a task-success detector. C1-B, C1-C1 and C1-C2-W
 commands retain their existing behavior.
 
+## November 2026 transition to the ROS C++ executors
+
+The earlier Python executor shared its 15 Hz action deadline with Python-side
+feedback import, observation handling and evidence collection. A November 13
+trace captured an on-time scheduler wake-up followed by a 75.13 ms
+generation-2 GC pause, longer than the 66.67 ms action period. The native
+feedback provider continued receiving state. The executor rejected the missed
+action and confirmed an abort hold after 127 applied actions. The trace is in
+`outputs/physical_c4/c4_cpp_box_one_chunk_20261113T134217Z/`.
+
+An independent C++ receiver also recorded a 333.61 ms joint callback gap in a
+separate stationary session. The evidence leaves publisher, middleware and
+receiver scheduling contributions unresolved. See
+`outputs/physical_feedback_localization_20261112/saved_delivery_evidence.json`.
+
+In November 16 synthetic replay, isolating cyclic GC during action windows
+shifted a failure to observation freshness. The variant that also collected
+at confirmed holds reached 1,000 chunks and 8,000 actions, but its final
+full-history audit was interrupted. Growing retained feedback and repeated
+per-target scans made final validation expensive. See
+`outputs/physical_gc_qualification_20261116/` for the comparison and recorded
+interruption.
+
+The independent FR3 stack now executes timing-sensitive actions in C++ and
+keeps observation collection and seeded inference in the Python client and
+SAPS server. This separates the action loop from that interpreter's pauses.
+Freshness, deadlines and hold confirmation still matter across the ROS
+transport. The findings above are development diagnostics. For current
+commands, see the [FR3 deployment guide](physical_zed_robotiq.md).
+
 ## Lifecycle and protocol
 
 The C1-C1 ROS lifecycle supplies provenance, URDF limits, graph, camera, server,
