@@ -327,7 +327,7 @@ The lifecycle corrections and permanent numerical envelope supersede the
 temporary commissioning dispatch instructions above. Use the current
 `franka_shared_autonomy/README.md` and `franka_droid_stack/EXPERIMENTS.md`
 in the FR3 workspace. Regularized is the default Cartesian solver, with bounds
-in the installed `franka_droid_stack/config/regularized_ik.json`. The original
+in the installed `franka_shared_autonomy/config/regularized_ik.json`. The original
 approval record remains in physical execution logs and the offline archive.
 Controller authority changes now invalidate the reference before target matching.
 Shutdown records confirmed/unconfirmed hold evidence separately from current
