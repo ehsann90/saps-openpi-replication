@@ -284,3 +284,52 @@ would yield 1.651 kg before other hardware, not a corrected EE definition.
 Do not use a negative or residual “difference mass” to compensate for a phantom
 Hand. No `set_tcp_frame`, stiffness, gain, collision-threshold or gripper write
 is required by this procedure.
+
+## Robotiq tool configuration — December 2026
+
+The selected Franka Desk end-effector profile is
+`configs/local/Robotiq 2F-85.endeffector-profile.json`.
+
+| Parameter | Value |
+| --- | --- |
+| Mass | 0.921 kg |
+| Flange-referenced CoM | [0, 0, 0.060] m |
+| Inertia diagonal | [0.00418, 0.00508, 0.00125] kg m² |
+| TCP translation | [0, 0, 0.174] m |
+| TCP rotation | Rz(-90°) |
+
+Robot-state readback on December 17, 2026 confirmed these values,
+including zero additional payload and a total configured mass of
+0.921 kg. The earlier 0.73 kg configuration is no longer active.
+
+The streaming impedance controller uses the effective libfranka
+end-effector Jacobian and dynamic model. Shared autonomy uses the
+hand-free FR3 URDF and the same explicit flange-to-TCP transformation.
+No automatic tool-configuration override was found in the inspected
+startup paths.
+
+The profile models the Robotiq gripper and excludes the ZED Mini
+camera (62.9 g catalog mass) and mounting hardware. Their contribution
+to the complete assembly's mass, CoM and inertia remains unmodelled.
+
+The effective configuration can be checked without issuing motion
+commands by reading the existing robot-state publisher:
+
+    ros2 topic echo /franka_robot_state_broadcaster/robot_state --once
+
+Inspect `inertia_ee`, `inertia_load`, `inertia_total` and `f_t_ee`.
+
+Current IK settings, experiment commands and recording procedures
+are maintained in the franka_droid_stack repository.
+## Finalized regularized runtime
+
+The lifecycle corrections and permanent numerical envelope supersede the
+temporary commissioning dispatch instructions above. Use the current
+`franka_shared_autonomy/README.md` and `franka_droid_stack/EXPERIMENTS.md`
+in the FR3 workspace. Regularized is the default Cartesian solver, with bounds
+in the installed `franka_droid_stack/config/regularized_ik.json`. The original
+approval record remains in physical execution logs and the offline archive.
+Controller authority changes now invalidate the reference before target matching.
+Shutdown records confirmed/unconfirmed hold evidence separately from current
+robot-side fault/stop evidence. The tool-model approximation and readback
+instructions in this document continue to apply.
